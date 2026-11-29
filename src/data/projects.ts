@@ -192,8 +192,10 @@ export const projects: readonly Project[] = [
         "Runs unattended on a Monday/Thursday GitHub Actions schedule when credentials are configured.",
       ],
       safety: [
-        "The toolset is intentionally read-only: there is no tool that can apply to a job or send a CV.",
-        "Turn limits and per-tool budgets are enforced in code.",
+        "The agent's tools are read-only: there is no tool that can apply to a job or send a CV. Writing to the sheet is a separate pipeline step in code, limited to a review tab and de-duplicated against every existing tab.",
+        "Turn limits and per-tool budgets are enforced in code. Search agent: max 15 turns, 6 searches and 8 posting evaluations per run.",
+        "Company research: one sub-agent per company, 3 running in parallel, each with 3 searches and 3 page reads.",
+        "Model: gpt-5-mini (configurable via environment variable).",
         "Priority decisions are deterministic and testable without model calls.",
         "The public demo uses fictional sample candidate data.",
       ],
