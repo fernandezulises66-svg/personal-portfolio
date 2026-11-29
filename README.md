@@ -51,7 +51,8 @@ lives in `src/data` and is kept separate from presentation components.
 ## Projects
 
 Featured: OLA ERP Intelligence — Multi-Agent AI System (fictional ERP data;
-separate from the real OLA Muebles ERP), Retail Analytics & BI Platform, OLA
+separate from the real OLA Muebles ERP), AI Job Search Agent — Search,
+Evaluation & Research, Retail Analytics & BI Platform, OLA
 Muebles ERP, AI Customer Operations Agent, RAG Knowledge Agent, AI SQL Data
 Analyst Agent. Selected:
 Legis Landing Page (built as part of work at mooba; no public repo link),

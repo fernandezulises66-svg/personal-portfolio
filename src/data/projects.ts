@@ -132,6 +132,92 @@ export const projects: readonly Project[] = [
     },
   },
   {
+    // Facts verified against the published main branch of the public repo
+    // (agente-busqueda-muestra) and its live replay demo. The 18/18 result is
+    // the latest curated evaluation run logged in casos/casos.md (2026-11-29).
+    slug: "ai-job-search-agent",
+    title: "AI Job Search Agent — Search, Evaluation & Research",
+    description:
+      "An AI job-search agent that finds current openings, evaluates them against a candidate profile, researches hiring companies in parallel, de-duplicates matches, and stores prioritized opportunities in Google Sheets on a scheduled workflow.",
+    category: "ai-data",
+    tier: "featured",
+    tags: [
+      "Python",
+      "OpenAI Agents SDK",
+      "Pydantic",
+      "Tavily",
+      "Google Sheets",
+      "GitHub Actions",
+    ],
+    githubUrl: "https://github.com/fernandezulises66-svg/agente-busqueda-muestra",
+    demoUrl: "https://agente-busqueda-muestra-demo.vercel.app/",
+    metric: {
+      value: "18/18",
+      label: "Evaluation runs",
+    },
+    highlights: [
+      "Structured LLM extraction with Pydantic",
+      "Deterministic job-priority rules",
+      "Parallel company-research sub-agents",
+      "Scheduled search & de-duplicated persistence",
+    ],
+    detail: {
+      overview:
+        "An agentic workflow that automates job discovery and first-pass evaluation. A search agent finds current openings, an LLM extracts structured facts from each posting, deterministic Python rules assign priority, parallel sub-agents research the hiring companies, and qualified matches are written to a Google Sheet for human review.",
+      context:
+        "The project was built as a hands-on study of agent fundamentals including model calls, instructions vs. context, tools, the agent loop, limits, structured outputs, evals, and sub-agents. The public recruiter-facing version uses a fictional sample candidate profile that does not represent a real person. The live demo replays a recorded run step by step and makes no API calls. The agent does not apply to jobs or send CVs automatically.",
+      engineeringDecisions: [
+        "Separated extraction from decision-making: the LLM converts a posting into a validated structured object, while deterministic Python rules assign A / B / C / DISCARD priority.",
+        "Ordered schema fields so the model describes the day-to-day work before classifying the role, reducing recurring category misclassifications observed during evaluation.",
+        "Kept operational limits in code rather than only in prompts, including maximum turns, per-tool budgets, and a read-only toolset.",
+        "Applied deterministic URL filtering and page-noise cleanup before sending content to the model.",
+        "Designed the pipeline to fail soft so an individual page, evaluation, company-research task, or sheet write does not discard the rest of a run.",
+      ],
+      architecture: [
+        "GitHub Actions scheduler",
+        "Search Agent — OpenAI Agents SDK",
+        "Tavily Search + URL Filters",
+        "Structured LLM Extractor",
+        "Deterministic Decision Rules",
+        "Parallel Company Research Sub-agents",
+        "Google Sheets Review Queue",
+        "Run Report",
+      ],
+      capabilities: [
+        "Searches the web for current job openings using short targeted queries.",
+        "Extracts role category, seniority, location validity, contract type, normalized salary, and requirement-by-requirement evidence into Pydantic models.",
+        "Assigns job priority with deterministic Python rules so the same structured input produces the same decision.",
+        "Runs company-research sub-agents concurrently with asyncio.gather and records sources and red flags.",
+        "De-duplicates opportunities across spreadsheet tabs using links and title similarity within the same company.",
+        "Runs unattended on a Monday/Thursday GitHub Actions schedule when credentials are configured.",
+      ],
+      safety: [
+        "The toolset is intentionally read-only: there is no tool that can apply to a job or send a CV.",
+        "Turn limits and per-tool budgets are enforced in code.",
+        "Priority decisions are deterministic and testable without model calls.",
+        "The public demo uses fictional sample candidate data.",
+      ],
+      evaluation: [
+        {
+          title: "Agent Evaluation",
+          results: [
+            { label: "Curated evaluation runs", value: "18/18" },
+            { label: "Priority-rule unit tests", value: "31/31" },
+            { label: "Sheet logic tests", value: "9/9" },
+          ],
+        },
+      ],
+      evaluationNote:
+        "The 18/18 result comes from six curated job-posting cases executed three times each after the latest classification fix. It is a regression and stability evaluation of this test set, not a general model accuracy measure.",
+      limitations: [
+        "The public Vercel demo is a replay of a recorded run and does not perform live searches or API calls.",
+        "The public repository uses fictional sample candidate data.",
+        "Google Sheets persistence and scheduled runs require the relevant credentials and environment configuration.",
+        "The system intentionally stops at discovery, evaluation, company research, and review-queue creation; it does not submit job applications automatically.",
+      ],
+    },
+  },
+  {
     slug: "retail-analytics-bi-platform",
     title: "Retail Analytics & BI Platform",
     description:
