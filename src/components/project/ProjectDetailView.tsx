@@ -120,6 +120,12 @@ export default function ProjectDetailView({ project }: ProjectDetailViewProps) {
         </DetailSection>
       ) : null}
 
+      {detail?.integrations && detail.integrations.length > 0 ? (
+        <DetailSection title="Integrations">
+          <GroupedList groups={detail.integrations} />
+        </DetailSection>
+      ) : null}
+
       {detail?.modules && detail.modules.length > 0 ? (
         <DetailSection title="Core Modules">
           <GroupedList groups={detail.modules} />
@@ -331,9 +337,36 @@ export default function ProjectDetailView({ project }: ProjectDetailViewProps) {
         </DetailSection>
       ) : null}
 
+      {detail?.failureIterations ? (
+        <DetailSection title="Iteration from Failures">
+          {detail.failureIterations.note ? (
+            <p className="text-base leading-relaxed text-muted">
+              {detail.failureIterations.note}
+            </p>
+          ) : null}
+          {detail.failureIterations.items.length > 0 ? (
+            <div className="mt-4">
+              <BulletList items={detail.failureIterations.items} />
+            </div>
+          ) : null}
+        </DetailSection>
+      ) : null}
+
+      {detail?.results && detail.results.length > 0 ? (
+        <DetailSection title="Results">
+          <BulletList items={detail.results} />
+        </DetailSection>
+      ) : null}
+
       {detail?.limitations && detail.limitations.length > 0 ? (
         <DetailSection title="Limitations">
           <BulletList items={detail.limitations} />
+        </DetailSection>
+      ) : null}
+
+      {detail?.nextSteps && detail.nextSteps.length > 0 ? (
+        <DetailSection title="Next Steps">
+          <BulletList items={detail.nextSteps} />
         </DetailSection>
       ) : null}
 

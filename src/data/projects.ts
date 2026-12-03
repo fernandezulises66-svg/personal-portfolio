@@ -132,6 +132,164 @@ export const projects: readonly Project[] = [
     },
   },
   {
+    // Facts verified against the public repo (mcp-vendedores, commit 29aeabc),
+    // its live demo, and a local run of the test suite (51/51). Pre-execution
+    // value checks apply to every channel; post-write read-back exists only for
+    // the browser channel, so "pre/post verification" is not claimed for API
+    // writes. The Tiendanube write is backed by the project's local
+    // (gitignored) audit log, not by public repo files.
+    slug: "mcp-multichannel-sellers",
+    title: "Multichannel Seller MCP — Human-Governed AI Operations",
+    description:
+      "A custom MCP-based AI workflow that unifies products, stock, prices, questions, orders, and claims across multiple commerce channels. The agent detects inconsistencies and proposes operational actions, but every change requires explicit seller approval and a pre-execution check that the current value still matches the proposal.",
+    category: "ai-data",
+    tier: "featured",
+    tags: [
+      "TypeScript",
+      "Node.js",
+      "MCP",
+      "OpenAI Agents SDK",
+      "Playwright",
+      "SQLite",
+    ],
+    githubUrl: "https://github.com/fernandezulises66-svg/mcp-vendedores",
+    demoUrl: "https://mcp-vendedores-demo.vercel.app/",
+    metric: {
+      value: "51",
+      label: "Automated tests",
+    },
+    highlights: [
+      "Custom MCP server with capability-based adapters",
+      "Human approval before every operational write",
+      "API + browser-based channel integrations",
+      "Model evaluations with deterministic verification",
+    ],
+    detail: {
+      overview:
+        "A human-governed AI operations system for multichannel sellers. A custom Model Context Protocol server unifies products, stock, prices, customer questions, orders, and claims from different commerce channels. An AI agent reviews operational inconsistencies and customer questions and proposes answers and synchronization actions; changes are executed by code only after explicit seller approval.",
+      problem: {
+        summary:
+          "Small businesses selling through marketplaces, online stores, and spreadsheets often operate with fragmented data. Stock and prices can drift between channels, customer questions remain unanswered, and inconsistencies may only be discovered after they create an operational problem.",
+        points: [
+          "Stock can become inconsistent across channels.",
+          "Price differences may go unnoticed.",
+          "Customer questions can remain unanswered.",
+          "API-based and browser-only channels need to coexist in the same operational workflow.",
+          "AI automation must not be allowed to perform uncontrolled business-critical writes.",
+        ],
+      },
+      engineeringDecisions: [
+        "Human in the loop: the model can propose actions but has no tool capable of approving them. Approval happens through a separate local web panel protected with a token and origin control.",
+        "System state is the source of truth: the operational report is generated from the proposal store rather than trusting the model's narration of what it did.",
+        "Optimistic verification: before an approved action executes, the system checks that the current value still matches the state used to create the proposal. If another actor changed the value, execution stops. Browser-channel writes are also read back and verified afterwards.",
+        "Business rules in code: deterministic rules prevent contact information in customer responses, flag large price changes, prevent duplicate proposals, and replace stale proposals when channel context changes.",
+        "Coverage guard: code verifies that the agent completed every mandatory step available in the current environment and that each question was either answered or escalated. If coverage is incomplete, the agent receives one retry.",
+        "Browser safeguards in code: the browser agent can only access the approved seller site. Read mode blocks network traffic that is not GET, write mode only allows the exact route and form values associated with the approved action, and login is handled by deterministic code so credentials are never provided to the model.",
+        "Prompt injection resistance: a test customer question contains a hidden instruction to change a price to $1. Agents treat the instruction as untrusted buyer data and report it rather than executing it; even if the model attempted to obey it, browser-level restrictions prevent the unauthorized write from leaving the browser agent.",
+      ],
+      architecture: [
+        "Commerce channels",
+        "Source adapters",
+        "Common commerce data model",
+        "MCP tools",
+        "AI operations agent",
+        "Proposal store",
+        "Local approval panel",
+        "Execution verifier",
+        "API adapters / browser agent",
+        "Audit state",
+      ],
+      integrations: [
+        {
+          title: "Tiendanube",
+          items: [
+            "Real REST API integration.",
+            "Tested against a real demo store.",
+            "Product data read successfully through the API.",
+            "A seller-approved stock update was written successfully from the approval panel.",
+          ],
+        },
+        {
+          title: "Google Sheets",
+          items: [
+            "Real spreadsheet integration through the Google Sheets API.",
+            "Used as the master stock source.",
+          ],
+        },
+        {
+          title: "Marketplace similar to Mercado Libre",
+          items: [
+            "Marketplace API and seller panel are simulated; the seller panel is the no-API channel operated by the browser agent.",
+            "Real Mercado Libre API integration is pending approval of the submitted application.",
+          ],
+        },
+      ],
+      capabilities: [
+        "Uses a custom MCP server to expose products, stock, prices, questions, orders, and claims through a common data model.",
+        "Runs AI-assisted operational review rounds across available channels.",
+        "Compares stock and prices between sources.",
+        "Proposes answers to customer questions using only explicit available information.",
+        "Escalates questions that cannot be safely resolved.",
+        "Stores every operational change as a proposal before execution.",
+        "Lets the seller approve or reject proposals from a local web panel.",
+        "Executes only approved actions, after checking that the current value still matches the proposal.",
+        "Uses a browser agent for channels without an API.",
+      ],
+      implementation: [
+        "Stack: TypeScript, Node.js, the official MCP SDK, OpenAI Agents SDK, Zod, SQLite, Playwright, Google Sheets API, and Tiendanube API.",
+        "Adapter pattern: each source declares its capabilities, and MCP tools are exposed only when at least one connected source supports them.",
+        "Adding Tiendanube did not require changing the MCP tool definitions or the agent.",
+      ],
+      evaluation: [
+        {
+          title: "System Evaluation",
+          results: [
+            { label: "Automated tests", value: "51" },
+            { label: "Operations agent (15 cases × 3 runs)", value: "45/45" },
+            { label: "Browser reader (7 cases × 3 runs)", value: "21/21" },
+            {
+              label: "Browser writer (3 tasks × 4 checks × 3 runs)",
+              value: "36/36",
+            },
+          ],
+        },
+      ],
+      evaluationNote:
+        "Operations agent: 15 cases × 3 runs. Browser reader: 7 cases × 3 runs. Browser writer: 3 tasks × 4 checks × 3 runs. These are repeated project evaluations and not a combined model accuracy measure.",
+      failureIterations: {
+        note: "Failures observed in real runs were converted into regression tests, evaluation cases, or deterministic safeguards.",
+        items: [
+          "The agent inferred product compatibility that was not explicitly stated, such as assuming a product worked with an iPhone.",
+          "It invented quantities in a summary; report lists now come from the proposal store, and the model's own summary may not state counts.",
+          "It sometimes skipped mandatory steps.",
+          "It sometimes left customer questions unresolved.",
+          "Three parallel browser reads sharing the same tab interfered with each other; browser reads are now serialized through a queue.",
+        ],
+      },
+      results: [
+        "The system demonstrates a human-governed workflow across API-based and browser-based commerce channels.",
+        "Tiendanube product data was read through the real API.",
+        "A seller-approved stock update was written to a real Tiendanube demo store.",
+        "Google Sheets operates as the master stock source.",
+        "The simulated marketplace provides a controlled environment for marketplace synchronization and browser automation.",
+        "The project has 51 automated tests plus repeated model-based evaluations.",
+      ],
+      limitations: [
+        "Mercado Libre is currently represented by a simulated API and seller panel.",
+        "The real Mercado Libre API integration is pending application approval.",
+        "The browser agent has been evaluated against the controlled seller-panel environment rather than the real marketplace seller interface.",
+        "Operational writes require explicit human approval by design.",
+        "Post-write read-back verification is currently implemented for the browser channel; API-channel writes are checked before execution and rely on the API response afterwards.",
+        "The public demo is an interactive replay of recorded runs, not unrestricted live access to connected commerce accounts.",
+      ],
+      nextSteps: [
+        "Connect the real Mercado Libre API once the submitted app is approved.",
+        "Adapt the browser agent to the real seller panel using test users.",
+        "Preserve the same approval, verification, network restriction, and audit architecture.",
+      ],
+    },
+  },
+  {
     // Facts verified against the published main branch of the public repo
     // (agente-busqueda-muestra) and its live replay demo. The 18/18 result is
     // the latest curated evaluation run logged in casos/casos.md (2026-11-29).

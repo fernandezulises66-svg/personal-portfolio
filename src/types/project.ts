@@ -123,7 +123,14 @@ export interface ProjectDetail {
   validationNote?: string;
   evaluation?: readonly EvaluationGroup[];
   evaluationNote?: string;
+  // Generic, project-agnostic sections: external systems/channels a project
+  // connects to (grouped per system), failures found in real runs and what
+  // changed because of them, factual outcomes, and planned follow-up work.
+  integrations?: readonly ModuleGroup[];
+  failureIterations?: NoteList;
+  results?: readonly string[];
   limitations?: readonly string[];
+  nextSteps?: readonly string[];
 }
 
 export interface Project {
